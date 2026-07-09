@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanceFlow</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">FinanceFlow</span>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Dashboard
+      </li>
+      <li class="nav-item" data-view="transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Lançamentos
+      </li>
+      <li class="nav-item" data-view="categories">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        Categorias
+      </li>
+      <li class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l3-3 3 3 5-5"/></svg>
+        Relatórios
+      </li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-user" id="sidebarUser">—</div>
+      <button id="logoutBtn">Sair</button>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="view-dashboard" class="view">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Visão geral</p>
+          <h1>Dashboard</h1>
+        </div>
+        <div class="filters-bar">
+          <select id="dashMonth"></select>
+          <select id="dashYear"></select>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card income">
+          <div class="summary-label">Receitas</div>
+          <div class="summary-value pos num" id="sumIncome">R$ 0,00</div>
+        </div>
+        <div class="summary-card expense">
+          <div class="summary-label">Despesas</div>
+          <div class="summary-value neg num" id="sumExpense">R$ 0,00</div>
+        </div>
+        <div class="summary-card balance">
+          <div class="summary-label">Saldo</div>
+          <div class="summary-value num" id="sumBalance">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Receitas x Despesas (últimos 6 meses)</h3>
+          <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Despesas por categoria</h3>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Últimos lançamentos</h3>
+        <div class="ledger" id="recentLedger"></div>
+      </div>
+    </section>
+
+    <!-- ===== TRANSAÇÕES ===== -->
+    <section id="view-transactions" class="view hidden">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Movimentações</p>
+          <h1>Lançamentos</h1>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input type="text" id="txSearch" placeholder="Buscar por descrição...">
+        <select id="txMonth"></select>
+        <select id="txYear"></select>
+        <select id="txType">
+          <option value="">Todos os tipos</option>
+          <option value="income">Receitas</option>
+          <option value="expense">Despesas</option>
+        </select>
+        <select id="txCategory"><option value="">Todas categorias</option></select>
+      </div>
+
+      <div class="ledger" id="txLedger"></div>
+    </section>
+
+    <!-- ===== CATEGORIAS ===== -->
+    <section id="view-categories" class="view hidden">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Organização</p>
+          <h1>Categorias</h1>
+        </div>
+        <button class="btn btn-primary btn-sm" id="newCategoryBtn">+ Nova categoria</button>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+
+    <!-- ===== RELATÓRIOS ===== -->
+    <section id="view-reports" class="view hidden">
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Análise</p>
+          <h1>Relatórios</h1>
+        </div>
+        <div class="filters-bar">
+          <select id="repMonth"></select>
+          <select id="repYear"></select>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Receitas por categoria</h3>
+          <div class="chart-wrap small"><canvas id="repIncomeChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Despesas por categoria</h3>
+          <div class="chart-wrap small"><canvas id="repExpenseChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Detalhamento por categoria</h3>
+        <div class="ledger" id="repTable"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- FAB: novo lançamento -->
+<button class="fab" id="fabAdd" title="Novo lançamento">+</button>
+
+<!-- Modal: transação -->
+<div class="modal-overlay" id="txModalOverlay">
+  <div class="modal">
+    <h2 id="txModalTitle">Novo lançamento</h2>
+    <div class="type-toggle" id="txTypeToggle">
+      <button type="button" data-type="expense" class="active expense">Despesa</button>
+      <button type="button" data-type="income" class="income">Receita</button>
+    </div>
+    <form id="txForm">
+      <input type="hidden" id="txId">
+      <div class="field">
+        <label for="txDescription">Descrição</label>
+        <input type="text" id="txDescription" required>
+      </div>
+      <div class="field">
+        <label for="txAmount">Valor (R$)</label>
+        <input type="number" id="txAmount" step="0.01" min="0.01" required>
+      </div>
+      <div class="field">
+        <label for="txDate">Data</label>
+        <input type="date" id="txDate" required>
+      </div>
+      <div class="field">
+        <label for="txCategorySelect">Categoria</label>
+        <select id="txCategorySelect"></select>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="txCancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: categoria -->
+<div class="modal-overlay" id="catModalOverlay">
+  <div class="modal">
+    <h2>Nova categoria</h2>
+    <div class="type-toggle" id="catTypeToggle">
+      <button type="button" data-type="expense" class="active expense">Despesa</button>
+      <button type="button" data-type="income" class="income">Receita</button>
+    </div>
+    <form id="catForm">
+      <div class="field">
+        <label for="catName">Nome</label>
+        <input type="text" id="catName" required>
+      </div>
+      <div class="field">
+        <label for="catColor">Cor</label>
+        <input type="color" id="catColor" value="#5B6472" style="height:40px; padding:4px;">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="catCancelBtn">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
