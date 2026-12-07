@@ -1,4 +1,22 @@
+# Dependências
 node_modules/
+
+# Build
 dist/
+
+# Logs
 *.log
+
+# Variáveis de ambiente
 .env
+.env.*
+!.env.example
+
+# Banco de dados local
+*.sqlite
+*.sqlite3
+*.db
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
